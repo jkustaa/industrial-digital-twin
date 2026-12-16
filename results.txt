@@ -1,0 +1,33 @@
+rules normal 0 -
+rules bearing 40 9.563
+rules heat 40 7.050
+rules vibration 40 0.100
+rules current 40 0.100
+rules jam 40 0.100
+rules sensor 40 0.100
+rules drag 40 12.800
+rules {
+  fp: 0,
+  tp: 280,
+  accuracy: 1,
+  precision: 1,
+  recall: 1,
+  delay: 4.258928571428579
+}
+statistical normal 20 8.245
+statistical bearing 40 2.690
+statistical heat 40 0.383
+statistical vibration 40 0.100
+statistical current 40 0.100
+statistical jam 40 0.100
+statistical sensor 40 0.100
+statistical drag 40 3.100
+statistical {
+  fp: 20,
+  tp: 280,
+  accuracy: 0.9375,
+  precision: 0.9333333333333333,
+  recall: 1,
+  delay: 0.9389285714285686
+}
+100k ticks ms [ 40.76, 38.01, 45.54, 40.45, 42.48 ] peak RSS KiB 60216
