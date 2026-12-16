@@ -35,3 +35,7 @@ OEE = running time / elapsed simulation time × min(1, 2 s × completed units / 
 | 18480 OPC UA | opc.tcp://127.0.0.1:18480/line, namespace 1 string IDs speed, amps, mm, count, read-only Double |
 
 Only the server writes telemetry to .runtime/history.db. At most 3,600 one-second rows persist. The last 20 alarm transitions are session-local. A restart returns the controller to idle and resets counters. The browser polls the server, or runs its own model when opened as a static file. MQTT and OPC UA are optional telemetry channels. They never authorize motion.
+
+## PLC execution boundary
+
+The tested IronPLC 0.241.0 VM CLI runs a compiled program and dumps variables after execution. It exposes no per-scan input exchange through this interface. Restarting it every 100 ms would lose the latched state and PID memory. A live controller would require a persistent runtime with synchronized inputs, outputs and timing tests. The eight-round harness exercises the block separately and does not establish parity with the JavaScript plant.

@@ -4,3 +4,16 @@ node_modules/
 *.db*
 .DS_Store
 *.log
+
+# Local workspace and private notes
+.vscode/
+*.code-workspace
+AGENTS.md
+LEARNING_GUIDE.md
+INTERVIEW*.md
+PORTFOLIO*.md
+learning-log.md
+private/
+*.pdf
+*.pem
+*.key

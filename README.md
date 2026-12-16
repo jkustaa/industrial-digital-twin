@@ -4,6 +4,8 @@ A synthetic eight-metre transfer conveyor with two drives, condition monitoring 
 
 ![Running conveyor in offline mode](docs/preview.png)
 
+[Open the offline-capable browser demo](https://jkustaa.github.io/industrial-digital-twin/)
+
 ## Three ways to run
 
 1. **Browser only.** Open [docs/index.html](docs/index.html) directly in a modern browser. Start, select Belt jam, observe E06, select Normal, reset and restart. The browser does all calculations locally. No installation.
@@ -20,5 +22,3 @@ The JavaScript scan controls the browser and Node models. The separate IEC 61131
 - [Incident runbook](RUNBOOK.md)
 - [Measurements and limitations](BENCHMARKS.md)
 - [Security](SECURITY.md)
-
-GitHub workflows are prepared for testing and optional manual Pages deployment. This project has not been published.
