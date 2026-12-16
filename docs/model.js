@@ -9,7 +9,7 @@ function initial(){
 }
 function command(s,cmd){
  if(faults.includes(cmd)){s.fault=cmd;return}
- if(cmd==='reset'&&s.fault==='normal'&&s.speed<.02){
+ if(cmd==='reset'&&s.fault==='normal'&&s.speed<.02&&s.temp!==null&&s.temp<80){
   if(s.code)s.events.unshift([s.time,'RESET '+s.code]);
   s.code='';s.state='IDLE';s.delay=0;s.wear=0;
  }else if(cmd==='stop'&&!s.code)s.state='STOPPING';

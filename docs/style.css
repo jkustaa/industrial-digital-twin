@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#0a121a;color:#ecf3f6;font:15px/1.55 system-ui}header,main{max-width:1230px;margin:auto;padding:20px 4%}header,.row,.controls,.kpis,.flow,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #293843}header b{font-size:20px;letter-spacing:2px}header span,#health,#source{color:#61e4c4}
+small,output{font:12px monospace;letter-spacing:1px;color:#a6bac9}a{color:#d9e7ef;text-decoration:none}a:hover{color:#61e4c4}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.05em;line-height:1.15;margin:6px 0}
+p{color:#aec0cf;max-width:840px}strong,button,select{border-radius:6px;background:#243440;color:#e9f4f6;padding:11px 16px;font:600 14px system-ui;border:1px solid #3b5060}
+strong{color:#62e6c6}button,select{cursor:pointer}button:hover{filter:brightness(1.25)}button:disabled{opacity:.5}
+#start{background:#65ebc7;color:#0c2426}#emergency,.trip{color:#ff9f91;border-color:#bc594e;background:#462831}
+.controls{justify-content:flex-start;gap:8px;margin:22px 0}#emergency{margin-left:auto}
+.layout{display:grid;grid-template-columns:2.1fr 1fr;gap:15px;margin-bottom:15px}
+article{min-width:0;background:#121e29;border:1px solid #293c4a;border-radius:12px;padding:20px}
+svg,canvas{width:100%;margin:12px 0}canvas{display:block}
+.kpis b{display:block;font:600 23px monospace}.kpis{border-top:1px solid #304553;padding-top:12px}
+#signals .row,#events div{padding:10px 0;border-bottom:1px solid #2c414e;color:#b5c8d6}
+#signals b{color:#fff;font:17px monospace}#alert{padding:12px;border-radius:5px}
+#events{max-height:206px;overflow:auto;font:14px monospace;margin-top:12px}
+#evidence{margin:50px 0}h2{font-size:29px;letter-spacing:-1px}.flow b{padding:14px;background:#182732;border-radius:8px}
+table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:12px 4px;border-bottom:1px solid #273c49}
+@media(max-width:800px){.layout{grid-template-columns:1fr}#emergency{margin:0}.flow{flex-direction:column;align-items:stretch}.flow b{text-align:center}.kpis>*{width:44%}article{padding:14px}table{font-size:12px}nav{font-size:13px}}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay / Conveyor 01</title><link rel="stylesheet" href="style.css"></head>
+<body><header><b><span>///</span> RELAY <small>PROCESS LAB</small></b><nav><a href="#process">Process</a><a href="#condition">Condition</a><a href="#evidence">Engineering</a></nav></header>
+<main id="process"><div class="row"><div><small id="source">OFFLINE SIMULATION</small><h1>Transfer line 01</h1></div><strong id="state">IDLE</strong></div>
+<p class="intro">Start the conveyor, inject a fault and inspect the trend. Training simulation only. No machinery is connected.</p>
+<div class="controls"><button id="start">▶ Start</button><button id="stop">■ Stop</button><button id="mode">AUTO</button>
+<select aria-label="Fault injection" id="fault"></select><button id="reset">Reset</button><button id="emergency">E-STOP</button></div>
+<section class="layout"><article><div class="row"><small>01 / MATERIAL FLOW</small><output id="clock"></output></div>
+<svg viewBox="0 0 760 290" role="img" aria-label="Two drives, eight metre belt, moving crates and exit photoeye">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#283a47" fill="none"/></pattern>
+<pattern id="rubber" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M2 12L9 0" stroke="#7694a2" stroke-width="4"/></pattern>
+<linearGradient id="frame" x2="0" y2="1"><stop stop-color="#647f8d"/><stop offset="1" stop-color="#314855"/></linearGradient>
+<g id="motor"><circle r="30" fill="#192732" stroke="#839baa" stroke-width="4"/><circle r="20" fill="#436072"/><path d="M-18 0H18M0 -18V18" stroke="#bccfd6" stroke-width="5"/><circle r="7" fill="#142029"/></g>
+<g id="box"><path fill="#d09948" d="M0 0h62v46H0z"/><path fill="#ffe1a2" d="M0 0l11 -9h61L62 0H0M26 0h10v19H26z"/><path fill="#926630" d="M62 0l10 -9v46L62 46z"/><path d="M8 32H24M8 37H19" stroke="#624426" stroke-width="3"/></g>
+</defs>
+<rect width="760" height="290" fill="url(#grid)"/>
+<path d="M85 180V241H120V180M630 180V241H665V180" fill="url(#frame)"/>
+<path d="M22 242H735" stroke="#516572" stroke-width="2"/>
+<rect x="44" y="126" width="672" height="84" rx="42" fill="#0c161e" stroke="#435969" stroke-width="5"/>
+<rect x="80" y="126" width="600" height="12" fill="url(#rubber)"/>
+<rect x="128" y="147" width="503" height="42" rx="6" fill="url(#frame)"/>
+<path d="M335 168h80m-12 -10l12 10 -12 10" stroke="#badddf" stroke-width="3" fill="none"/>
+<use href="#motor" id="m1"/><use href="#motor" id="m2"/>
+<g id="parts"></g>
+<path d="M664 60V125" stroke="#5fe4c3" stroke-width="3" stroke-dasharray="4 4" id="beam"/>
+<rect x="649" y="48" width="30" height="13" fill="#c6dae3"/>
+<g fill="#c0d0dc" font-family="monospace" font-size="16"><text x="50" y="37">M01 · FEED</text><text x="595" y="37">PE01 · EXIT</text><text x="50" y="268" id="feed"></text><text x="310" y="268">CV01 / 8.0 m</text><text x="550" y="268" id="drive"></text></g>
+</svg>
+<div class="kpis" id="processValues"></div></article>
+<article><small>02 / INSTRUMENTATION</small><div id="signals"></div><p id="alert" role="status"></p></article></section>
+<section class="layout" id="condition"><article><div class="row"><small>03 / TREND · LAST 120 SAMPLES</small>
+<select id="series" aria-label="Trend metric"><option value="speed">Speed · m/s</option><option value="mm">Vibration · mm/s</option><option value="amps">Current · A</option><option value="temp">Temperature · °C</option></select></div>
+<canvas width="840" height="190" id="plot"></canvas><div class="row"><small id="range"></small><span id="health"></span></div></article>
+<article><small>04 / EVENT HISTORY</small><div id="events"></div></article></section>
+<p>After a trip select Normal, allow the belt to stop and the motor to cool below 80 °C, then Reset and Start. Change mode only at idle. Manual jog lasts two seconds.</p>
+<section id="evidence"><small>05 / ENGINEERING NOTES</small><h2>From shaft to dashboard</h2>
+<div class="flow"><b>Plant model<br><small>100 ms scan</small></b>→<b>Control<br><small>PID + interlocks</small></b>→<b>Telemetry<br><small>REST · Modbus · UA · MQTT</small></b>→<b>Operator<br><small>HMI + SQLite</small></b></div>
+<p>Offline mode runs the JavaScript plant entirely in your browser. The local Node service runs the same model with a SQLite historian and a read-only Modbus map. Optional MQTT publishes events and OPC UA exposes measurements. Structured Text is compiled and tested separately in IronPLC. The HMI does not control that VM.</p>
+<h2>Condition monitoring tradeoffs</h2>
+<p>Held-out synthetic episodes · 280 fault runs and 40 healthy runs. Wider test noise challenges a detector calibrated on 50 separate healthy runs.</p>
+<table><tr><th>Detector</th><th>Accuracy</th><th>False alarms</th><th>Mean delay</th></tr>
+<tr><td>Rules</td><td>100%</td><td>0 / 40</td><td>4.26 s</td></tr>
+<tr><td>3.5σ</td><td>93.75%</td><td>20 / 40</td><td>0.94 s</td></tr></table>
+<p>Both detected every injected fault in this deliberately simple dataset. These results do not estimate field performance or remaining bearing life.</p></section>
+</main><script src="model.js"></script><script src="app.js"></script></body></html>

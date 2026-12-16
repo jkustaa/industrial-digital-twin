@@ -23,3 +23,12 @@ for(const [i,f] of faults.slice(1).entries())test(f+' trip and reset',()=>{
  command(s,'reset');command(s,'start');for(let n=0;n<50;n++)tick(s)
  assert.equal(s.state,'RUN')
 })
+test('thermal reset blocked until cool',()=>{
+ const s=baseline()
+ command(s,'heat')
+ while(!s.code&&s.time<60)tick(s)
+ command(s,'normal');s.thermal=s.temp=95
+ for(let i=0;i<35;i++)tick(s)
+ command(s,'reset')
+ assert.equal(s.state,'TRIPPED')
+})
