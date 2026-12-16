@@ -26,4 +26,4 @@ The locally tested archive was fetched from the then-current release and its SHA
 
 ## Browser and CI
 
-With Chrome installed and the local simulator at idle, run `node ui.cjs` with playwright-core available through NODE_PATH. This optional developer test uses a real Chrome installation. It takes a preview under .runtime and leaves the local simulation tripped. Stop the process when done. The CI definition runs npm installation, Node tests and benchmark on Linux. Browser and PLC tests are separate. The Pages workflow requires deliberate manual dispatch. Neither workflow has been run on GitHub.
+With Chrome installed and the local simulator at idle, run `node ui.cjs` with playwright-core available through NODE_PATH. This optional developer test uses a real Chrome installation. It takes a preview under .runtime and leaves the local simulation tripped. Stop the process when done. The CI definition runs npm installation, Node tests and benchmark on Linux. Browser and PLC tests are separate. The Pages workflow requires deliberate manual dispatch. See [Actions](https://github.com/jkustaa/industrial-digital-twin/actions) for current run results.
