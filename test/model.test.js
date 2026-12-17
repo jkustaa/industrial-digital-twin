@@ -32,3 +32,37 @@ test('thermal reset blocked until cool',()=>{
  command(s,'reset')
  assert.equal(s.state,'TRIPPED')
 })
+test('external output controls motion while plant trips override feeding',()=>{
+ const s=initial()
+ const out={state:'RUN',drive:.7,feeder:false,integral:.1,prev:0}
+ tick(s,0,out)
+ assert(Math.abs(s.speed-.098)<1e-10)
+ assert.equal(s.drive,.7)
+ assert.equal(s.integral,.1)
+ command(s,'sensor')
+ tick(s,0,{...out,feeder:true})
+ assert.equal(s.state,'TRIPPED')
+ assert.equal(s.drive,0)
+ assert.equal(s.feeder,false)
+})
+test('new holdout health, counts and PID error metrics',async()=>{
+ await import('../docs/results.js')
+ const {pid,detectors}=globalThis.results
+ for(const x of pid){
+  assert(x.settle>0&&x.settle<=30)
+  assert(Math.abs(x.mae*30-x.iae)<.002)
+  assert.equal(x.curve.length,100)
+ }
+ const [rules,raw,filtered]=detectors
+ assert.equal(filtered.tp,700)
+ assert(filtered.fp<raw.fp&&filtered.delay<rules.delay)
+ assert(filtered.groups.every(g=>g.hits<=100))
+})
+test('reset without an alarm cannot interrupt or restart motion',()=>{
+ const s=baseline()
+ command(s,'reset')
+ assert.equal(s.state,'RUN')
+ command(s,'stop')
+ command(s,'reset')
+ assert.equal(s.state,'STOPPING')
+})

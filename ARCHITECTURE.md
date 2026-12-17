@@ -12,7 +12,9 @@ flowchart LR
   M --> C[Test clients]
   B --> C
   U --> C
-  ST[Conveyor ST] --> VM[IronPLC scan tests]
+  ST[Conveyor ST] --> VM[IronPLC]
+  N -->|optional speed and inputs| VM
+  VM -->|drive, feeder and state| N
   JS[Shared JS model] --> N
   JS --> O[Standalone browser]
 ```
@@ -38,4 +40,8 @@ Only the server writes telemetry to .runtime/history.db. At most 3,600 one-secon
 
 ## PLC execution boundary
 
-The tested IronPLC 0.241.0 VM CLI runs a compiled program and dumps variables after execution. It exposes no per-scan input exchange through this interface. Restarting it every 100 ms would lose the latched state and PID memory. A live controller would require a persistent runtime with synchronized inputs, outputs and timing tests. The eight-round harness exercises the block separately and does not establish parity with the JavaScript plant.
+The 0.241.0 command-line VM dumps results after execution. The optional iron.js adapter generates a small wrapper, compiles the original conveyor.st with it and runs one scan. It restores State, Integral and Previous on each invocation. Other internal values are computed afresh by the block. New retained variables require an adapter change.
+
+The current simulated speed, command state, mode, emergency and trip inputs go into the block. Its Drive, State and Feeder outputs replace the JS controller for that step. The existing plant updates motion, sensors and trips. The plant can inhibit feeding or remove drive before the next scan. A pending trip survives an operator reset between scans. Reset still requires the cause to be cleared, low speed and a valid temperature below 80 °C. Local runs intentionally restart from idle.
+
+Node waits synchronously for both executables. This can delay HTTP and telemetry. The plant advances by 0.1 simulated seconds per step even on a late scan. The CLI bridge is suitable for small software experiments only. It is neither a persistent PLC runtime nor a guaranteed real-time scheduler.

@@ -18,3 +18,22 @@ jobs:
           npm ci --ignore-scripts
           npm test
           npm run benchmark
+          npm run compare
+  closed-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify IronPLC archive and exercise both harnesses
+        run: |
+          mkdir -p .runtime
+          curl --retry 3 -fsSL https://github.com/ironplc/ironplc/releases/download/v0.241.0/ironplcc-x86_64-linux-musl.tar.gz -o .runtime/plc.tar.gz
+          echo "7339d862d137def67c401647236cd4417557ee8c19f0891f5ce7faaab33c6449  .runtime/plc.tar.gz" | sha256sum -c -
+          tar xzf .runtime/plc.tar.gz -C .runtime
+          sh plc.sh
+          node sil.js

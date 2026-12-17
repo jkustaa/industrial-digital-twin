@@ -1,5 +1,15 @@
 # Verification record
 
+## 0.2.0 · 17 December 2026
+
+All 16 local Node tests passed, including hot reset inhibition. Both IronPLC harnesses passed. Use the same toolchain below. With the servers stopped, run `npm test`, `sh plc.sh`, `npm run sil`, `npm run benchmark` and `npm run compare`. The latter checks that recalculated data matches the file served by the browser. Review changes before regenerating with `node compare.js --write`.
+
+The closed-loop harness feeds the previous plant speed back to Structured Text for 140 steps. It checks eleven state checkpoints, feeder gating, drive inhibition, E06, E01, moving reset inhibition through the plant interlocks, manual jog speed and coast. A separate inter-scan test clears the jam and requests reset before the VM can observe the alarm. It must still see the trip. The original eight-scan fixture remains independent. CI verifies a pinned Linux archive digest, runs both fixtures without pacing and checks Node tests and benchmark reproducibility. No timing threshold is enforced on shared runners.
+
+Chrome passed the offline file, default HTTP and IronPLC HTTP scenarios locally. Start one service at a time with an idle plant. Use `node ui.cjs --plc` for the IronPLC service and `node ui.cjs` for the default. Tests also change the plotted profile, expand per-fault results and check 390 px overflow. Protocol tests now cover fragmented and combined Modbus frames, rejected writes, out-of-map and empty reads, invalid HTTP commands and cross-origin control rejection.
+
+## 0.1.0 · historical checks
+
 Intel-based Mac, macOS 14.8.9, Node 26.13.1. Run from the repository root with ports 18860, 18502, 18883 and 18480 free. Do not start a parallel demo while running protocol tests.
 
 | Check | Local result |
@@ -26,4 +36,4 @@ The locally tested archive was fetched from the then-current release and its SHA
 
 ## Browser and CI
 
-With Chrome installed and the local simulator at idle, run `node ui.cjs` with playwright-core available through NODE_PATH. This optional developer test uses a real Chrome installation. It takes a preview under .runtime and leaves the local simulation tripped. Stop the process when done. The CI definition runs npm installation, Node tests and benchmark on Linux. Browser and PLC tests are separate. The Pages workflow requires deliberate manual dispatch. See [Actions](https://github.com/jkustaa/industrial-digital-twin/actions) for current run results.
+With Chrome installed and the local simulator at idle, run `node ui.cjs` with playwright-core available through NODE_PATH. This optional developer test uses a real Chrome installation. It takes a preview under .runtime and leaves the local simulation tripped. Stop the process when done. The original CI ran npm installation, Node tests and benchmark on Linux. Browser tests remain local. The Pages workflow requires deliberate manual dispatch. See [Actions](https://github.com/jkustaa/industrial-digital-twin/actions) for current run results.

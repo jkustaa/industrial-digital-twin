@@ -40,6 +40,7 @@ function plot(){
  el('range').textContent='0 – '+max.toFixed(2)+' · 1 Hz'
 }
 function render(){
+ if(state.controller==='IronPLC')el('source').textContent='LOCAL SIMULATION · IRONPLC + JS PLANT'
  const s=state
  el('clock').textContent=s.time.toFixed(1)+' s'
  el('state').textContent=offline?'LINK LOST':s.state

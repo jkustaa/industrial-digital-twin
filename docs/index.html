@@ -37,11 +37,36 @@
 <p>After a trip select Normal, allow the belt to stop and the motor to cool below 80 °C, then Reset and Start. Change mode only at idle. Manual jog lasts two seconds.</p>
 <section id="evidence"><small>05 / ENGINEERING NOTES</small><h2>From shaft to dashboard</h2>
 <div class="flow"><b>Plant model<br><small>100 ms scan</small></b>→<b>Control<br><small>PID + interlocks</small></b>→<b>Telemetry<br><small>REST · Modbus · UA · MQTT</small></b>→<b>Operator<br><small>HMI + SQLite</small></b></div>
-<p>Offline mode runs the JavaScript plant entirely in your browser. The local Node service runs the same model with a SQLite historian and a read-only Modbus map. Optional MQTT publishes events and OPC UA exposes measurements. Structured Text is compiled and tested separately in IronPLC. The HMI does not control that VM.</p>
-<h2>Condition monitoring tradeoffs</h2>
-<p>Held-out synthetic episodes · 280 fault runs and 40 healthy runs. Wider test noise challenges a detector calibrated on 50 separate healthy runs.</p>
-<table><tr><th>Detector</th><th>Accuracy</th><th>False alarms</th><th>Mean delay</th></tr>
-<tr><td>Rules</td><td>100%</td><td>0 / 40</td><td>4.26 s</td></tr>
-<tr><td>3.5σ</td><td>93.75%</td><td>20 / 40</td><td>0.94 s</td></tr></table>
-<p>Both detected every injected fault in this deliberately simple dataset. These results do not estimate field performance or remaining bearing life.</p></section>
-</main><script src="model.js"></script><script src="app.js"></script></body></html>
+<p>Offline mode runs the JavaScript plant entirely in your browser. The local Node service runs the same model with a SQLite historian and a read-only Modbus map. Optional MQTT publishes events and OPC UA exposes measurements. Choose npm run plc locally to run the same plant with the compiled Conveyor block. This page on GitHub Pages runs JavaScript only.</p>
+<article class="record">
+<small>06 / SOFTWARE IN THE LOOP · RECORDED LOCAL RUN</small>
+<h2>IronPLC feedback loop</h2>
+<div class="flow"><b>140 scans<br><small>100 ms target</small></b><b>11 / 11<br><small>State checks</small></b><b>54.40 ms<br><small>95th percentile</small></b><b>1 late scan<br><small>133.90 ms peak</small></b></div>
+<p>Start → jam → reset → emergency → inhibited reset → manual jog → stop. A software VM controlled the simulated drive. Timing depends on host load. No physical or safety validation.</p>
+</article>
+<section class="layout study">
+<article>
+<small>07 / STEP RESPONSE · JS MODEL</small>
+<div class="row"><h2>Speed control</h2><select id="profile" aria-label="Compare PID with default"></select></div>
+<div id="gains"></div>
+<svg viewBox="0 0 540 208" role="img" aria-label="Speed response for the first ten seconds. Dashed grey is the default, green is the selection.">
+<rect x="38" y="47.44" width="480" height="5.12" fill="#36584e"/>
+<path d="M38 18V178H518M38 50H518M38 114H518" stroke="#455461" fill="none"/>
+<g fill="#c6d6e0" font-size="13"><text x="0" y="19">m/s</text><text x="5" y="54">1.0</text><text x="5" y="118">0.5</text><text x="35" y="199">0</text><text x="270" y="199">5 s</text><text x="488" y="199">10 s</text></g>
+<path id="reference" stroke="#aabacc" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<path id="selected" stroke="#61e4c4" stroke-width="3" fill="none"/>
+</svg>
+<table><thead><tr><th>Profile</th><th>Settle</th><th>Peak over</th><th>MAE</th></tr></thead><tbody id="pidRows"></tbody></table>
+<p>Green selection against dashed default. Step to 1 m/s. Settling requires staying within ±2% through 30 s. Mean absolute error in m/s. This selection only changes the chart.</p>
+</article>
+<article>
+<small>08 / NEW SYNTHETIC HOLDOUT</small>
+<h2>Alarm quality</h2>
+<p>False alarms per 100 healthy runs</p>
+<div id="bars"></div>
+<table><thead><tr><th>Detector</th><th>Hits</th><th>Delay</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Mean time to first flag across 700 fault runs. Confirming a second unusual sample reduces false alarms at the cost of slower detection. Missing or extreme readings bypass confirmation.</p>
+<details><summary>Delay by fault · seconds</summary><table><thead><tr><th>Fault</th><th>Rules</th><th>3.5σ</th><th>Confirmed</th></tr></thead><tbody id="faultRows"></tbody></table></details>
+</article></section>
+<p>Both comparisons use simulated data. The detector estimates anomalies, not remaining life. <a href="https://github.com/jkustaa/industrial-digital-twin/blob/main/BENCHMARKS.md">Measurement methods ↗</a></p></section>
+</main><script src="model.js"></script><script src="app.js"></script><script src="results.js"></script><script src="evidence.js"></script></body></html>

@@ -9,7 +9,7 @@ function initial(){
 }
 function command(s,cmd){
  if(faults.includes(cmd)){s.fault=cmd;return}
- if(cmd==='reset'&&s.fault==='normal'&&s.speed<.02&&s.temp!==null&&s.temp<80){
+ if(cmd==='reset'&&s.code&&s.fault==='normal'&&s.speed<.02&&s.temp!==null&&s.temp<80){
   if(s.code)s.events.unshift([s.time,'RESET '+s.code]);
   s.code='';s.state='IDLE';s.delay=0;s.wear=0;
  }else if(cmd==='stop'&&!s.code)s.state='STOPPING';
@@ -18,16 +18,20 @@ function command(s,cmd){
   if(cmd===(s.mode==='AUTO'?'start':'jog'))s.state='STARTING';
  }
 }
-function tick(s,noise=0){
+function tick(s,noise=0,output=null,gains=[.4,.3,.05]){
+ if(output)Object.assign(s,output);
  const f=s.fault;
  s.time=Math.round(s.time*10+1)/10;
  const running=['STARTING','RUN'].includes(s.state);
  if(running && ['bearing','drag'].includes(f))s.wear=Math.min(1,s.wear+.004);
  const target=s.mode==='AUTO'?1:.35;
+ if(!output){
+ const [kp,ki,kd]=gains;
  const e=target-s.speed;
  s.integral=running?clamp(s.integral+.1*e,-.2,.2):0;
- s.drive=running?clamp(target+.4*e+.3*s.integral+.05*(e-s.prev),0,1.2):0;
+ s.drive=running?clamp(target+kp*e+ki*s.integral+kd*(e-s.prev),0,1.2):0;
  s.prev=running?e:0;
+ }
  const drag=f==='drag'?.65*s.wear:0;
  s.speed+=.14*(s.drive*(1-drag)-s.speed);
  if(f==='jam'||f==='motor')s.speed=0;
@@ -48,9 +52,9 @@ function tick(s,noise=0){
   s.code=fault;s.state='TRIPPED';s.drive=0;
   s.events.unshift([s.time,fault]);s.events.length=Math.min(20,s.events.length);
  }
- if(s.state==='STARTING'&&s.speed>=target*.95)s.state='RUN';
- if(s.state==='STOPPING'&&s.speed<.02)s.state='IDLE';
- s.feeder=s.state==='RUN'&&s.mode==='AUTO'&&s.speed>=.9;
+ if(!output&&s.state==='STARTING'&&s.speed>=target*.95)s.state='RUN';
+ if(!output&&s.state==='STOPPING'&&s.speed<.02)s.state='IDLE';
+ s.feeder=s.state==='RUN'&&s.mode==='AUTO'&&s.speed>=.9&&(!output||output.feeder);
  s.power=Math.sqrt(3)*400*.82*s.amps/1000+(s.feeder?.35:0);
  s.kwh+=s.power/36000;
  const dx=.1*s.speed;

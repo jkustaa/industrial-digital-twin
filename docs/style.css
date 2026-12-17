@@ -16,3 +16,11 @@ svg,canvas{width:100%;margin:12px 0}canvas{display:block}
 #evidence{margin:50px 0}h2{font-size:29px;letter-spacing:-1px}.flow b{padding:14px;background:#182732;border-radius:8px}
 table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:12px 4px;border-bottom:1px solid #273c49}
 @media(max-width:800px){.layout{grid-template-columns:1fr}#emergency{margin:0}.flow{flex-direction:column;align-items:stretch}.flow b{text-align:center}.kpis>*{width:44%}article{padding:14px}table{font-size:12px}nav{font-size:13px}}
+.study{grid-template-columns:1.2fr 1fr;margin-top:16px}
+.record .flow b{flex:1 1 155px}
+.highlight,#gains,#evidence a{color:#61e4c4}
+#gains,#bars,td{font-variant-numeric:tabular-nums}
+#bars>div{display:grid;grid-template-columns:90px 1fr 25px;align-items:center;gap:12px;margin:14px 0}
+progress{width:100%;height:10px;accent-color:#ffab79}
+summary{cursor:pointer;color:#61e4c4;padding:8px 0}
+@media(max-width:900px){.study{grid-template-columns:1fr}}

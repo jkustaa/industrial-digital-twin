@@ -12,11 +12,19 @@ const put=db.prepare('INSERT INTO samples(ts,speed,temp,mm,amps,code) VALUES(?,?
 const history=db.prepare('SELECT * FROM samples ORDER BY id DESC LIMIT 120')
 const trim=db.prepare('DELETE FROM samples WHERE id <= (SELECT max(id) FROM samples)-3600')
 const s=Line.initial()
-const files=new Map(['/','/model.js','/app.js','/style.css'].map(p=>[p,readFileSync('docs'+(p==='/'?'/index.html':p))]))
+const plc=process.argv.includes('--plc')?(await import('./iron.js')).controller():null
+if(plc){
+ s.controller='IronPLC'
+ process.on('exit',plc.close)
+ process.once('SIGINT',()=>process.exit(0))
+ process.once('SIGTERM',()=>process.exit(0))
+}
+const files=new Map(['/','/model.js','/app.js','/results.js','/evidence.js','/style.css'].map(p=>[p,readFileSync('docs'+(p==='/'?'/index.html':p))]))
 let jogUntil=0
 setInterval(()=>{
  if(s.mode==='MANUAL'&&Date.now()>jogUntil&&['STARTING','RUN'].includes(s.state))Line.command(s,'stop')
- Line.tick(s)
+ if(plc)plc.step(s)
+ else Line.tick(s)
  if(Number.isInteger(s.time)){
   put.run(Date.now(),s.speed,s.temp,s.mm,s.amps,s.code)
   trim.run()

@@ -24,6 +24,27 @@ async function modbus(){
   return b.readUInt16BE(9)
  }finally{sock.destroy()}
 }
+async function checkFrames(){
+ const sock=net.connect(18502,'127.0.0.1')
+ try{
+  await once(sock,'connect')
+  sock.setTimeout(3000,()=>sock.destroy())
+  const bytes=[]
+  const complete=new Promise((resolve,reject)=>{
+   sock.on('data',chunk=>{
+    bytes.push(...chunk)
+    if(bytes.length>=27)resolve(Buffer.from(bytes))
+   })
+   sock.once('error',reject)
+   sock.once('close',()=>reject(Error('Incomplete Modbus response')))
+  })
+  // Fragment the header, then send three coalesced requests.
+  sock.write(Buffer.from('000100','hex'))
+  await delay(20)
+  sock.write(Buffer.from('000006010600000001000200000006010300060001000300000006010300000000','hex'))
+  assert.equal((await complete).toString('hex'),'000100000003018601000200000003018302000300000003018303')
+ }finally{sock.destroy()}
+}
 async function readUA(){
  const client=OPCUAClient.create({endpointMustExist:false,connectionStrategy:{maxRetry:0},keepSessionAlive:false})
  try{
@@ -50,9 +71,12 @@ test('REST, SQLite, Modbus, MQTT and OPC UA across a process restart',{timeout:9
    const readings=[retry(modbus),retry(readUA),retry(()=>fetch(base+"/state"))]
    child=spawn(process.execPath,['server.js','--protocols'],{env:{...process.env,TWIN_TEST:'1'},stdio:'inherit'})
    const [speed,uaSpeed]=await Promise.all(readings)
+   await checkFrames()
    assert.equal(speed,0);assert.equal(uaSpeed,0)
    assert.equal((await fetch(base+'/control/start',{method:'POST'})).status,403)
    const ctrl=cmd=>fetch(base+'/control/'+cmd,{method:'POST',headers:{'X-Twin':'local'}})
+   assert.equal((await ctrl('unknown')).status,400)
+   assert.equal((await fetch(base+'/control/start',{method:'POST',headers:{'X-Twin':'local',Origin:'https://example.invalid'}})).status,403)
    assert.equal((await ctrl('start')).status,200)
    await retry(()=>assert(latest?.speed>.8))
    assert(await modbus()>800)
